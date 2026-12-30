@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0c0612">
+<title>Neón Vinilo</title>
+<meta name="claude:search" content="Prototipo de reproductor de música para celular con fondo animado, letras grandes que se iluminan, cola de canciones y temas neón. Usa canciones inventadas y no reproduce audio.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;800;900&family=Orbitron&family=VT323&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--a:#fa1e4e;--b:#6a1bd1;--bg:#0c0612;--tx:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:500 15px Figtree,system-ui,sans-serif;overflow:hidden}
+.glow{position:fixed;width:90vmax;height:90vmax;border-radius:50%;filter:blur(70px);opacity:.55;background:var(--a);top:-40vmax;left:-30vmax;animation:m 14s ease-in-out infinite alternate;transition:background 1s}
+.glow+.glow{background:var(--b);top:auto;left:auto;bottom:-40vmax;right:-35vmax;animation-duration:19s}
+@keyframes m{to{transform:translate(20vw,12vh) scale(1.2)}}
+main{position:relative;height:100%;max-width:520px;margin:auto;padding:14px 20px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;gap:12px}
+.art{background-size:cover!important;flex:none;width:58px;height:58px;border-radius:14px;background:linear-gradient(140deg,var(--a),var(--b));box-shadow:0 0 24px var(--a)}
+header div+div{flex:1}
+b{font-weight:800;font-size:17px}
+small{display:block;opacity:.7}
+#clock{font-size:22px;font-weight:800}
+#lyr{flex:1;overflow:hidden;position:relative;-webkit-mask:linear-gradient(transparent,#000 20%,#000 75%,transparent)}
+#lyr p{font-size:clamp(28px,8.5vw,40px);font-weight:900;line-height:1.12;padding:10px 0;opacity:.28;cursor:pointer;transition:opacity .4s}
+#lyr p.on{opacity:1}
+#lyr span{transition:color .2s,text-shadow .2s}
+#lyr span.lit{text-shadow:0 0 18px var(--a)}
+#lyr .on span:not(.lit){opacity:.45}
+button{font:800 14px Figtree,system-ui,sans-serif;color:var(--tx);background:#ffffff18;border:1px solid #ffffff30;border-radius:12px;padding:10px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #fff}
+input{width:100%;accent-color:var(--a)}
+nav{display:flex;justify-content:center;gap:12px}
+#play{background:var(--a);min-width:110px;box-shadow:0 0 22px var(--a)}
+.row{display:flex;justify-content:space-between;gap:8px}
+#queue{max-height:75%;overflow:auto;position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:auto;background:#150b20f5;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;display:none;z-index:2}
+#queue button{display:block;width:100%;text-align:left;margin-top:8px}
+body.cine .hide{display:none}
+#modes{display:flex;gap:6px;overflow-x:auto;flex:none}
+#modes button{white-space:nowrap;padding:7px 12px}
+#modes [aria-pressed=true]{background:#fff;color:#000}
+#lyr.chat{display:flex;flex-direction:column;gap:8px}
+#lyr.chat p{font-size:19px;font-weight:500;opacity:1;padding:10px 15px;max-width:80%;flex:none;align-self:flex-start;background:#ffffff22;border-radius:20px 20px 20px 4px}
+#lyr.chat p:nth-child(even){align-self:flex-end;background:var(--a);border-radius:20px 20px 4px 20px}
+#lyr.chat p:first-child{margin-top:35%}
+#lyr.chat p.future{display:none}
+#lyr.chat span{opacity:1!important;text-shadow:none!important}
+#lyr.chat .on span:not(.lit){visibility:hidden}
+#lyr.tiktok{-webkit-mask:none}
+#lyr.tiktok p{display:none}
+#lyr.tiktok p.on{display:flex;flex-wrap:wrap;height:100%;align-content:center;justify-content:center;gap:0 .25em;font:400 clamp(40px,13vw,62px)/1.05 'Instrument Serif',serif;text-transform:lowercase}
+#lyr.tiktok span{display:none}
+#lyr.tiktok span.lit{display:inline-block;text-shadow:0 0 22px #ffffffaa;animation:soft .45s ease-out}
+#lyr.tiktok span.now{font-style:italic;font-size:1.45em}
+@keyframes soft{from{opacity:0;filter:blur(14px);translate:0 14px;scale:1.15}}
+#lyr.kara{-webkit-mask:none;display:flex;flex-direction:column;justify-content:center;text-align:center;background:#0008;border-radius:18px;padding:0 14px}
+#lyr.kara p{display:none;font-size:34px}
+#lyr.kara p.on,#lyr.kara p.on+p{display:block}
+#lyr.kara p.on+p{font-size:22px;opacity:.5}
+#lyr.kara .on span:not(.lit){opacity:1}
+#lyr.kara span{display:inline-block;margin-right:.25em;-webkit-text-stroke:1px #000}
+#lyr.kara span.lit{color:#ffe600}
+#lyr.kara span.now{translate:0 -8px;scale:1.1}
+#lyr.ps2{-webkit-mask:none;border-radius:6px;background:radial-gradient(circle at 50% 40%,#16307a,#000 75%);padding:0 16px;text-align:center}
+#lyr.ps2 p{font:400 24px Orbitron,sans-serif;letter-spacing:3px;color:#8fa8ff;padding:14px 0}
+#lyr.ps2 p:first-child{margin-top:40%}
+#lyr.ps2 p.on{color:#fff;text-shadow:0 0 12px #6f9bff}
+#lyr.term{font-family:'VT323',monospace;background:#000c;padding:0 14px;border:1px solid #39ff88;border-radius:8px;color:#39ff88;-webkit-mask:none}
+#lyr.term p{font:400 27px 'VT323',monospace;padding:4px 0}
+#lyr.term p::before{content:'> '}
+#lyr.term p.on::after{content:'█'}
+#lyr.term span.lit{text-shadow:0 0 8px #39ff88}
+@media(prefers-reduced-motion:reduce){.glow,#lyr span{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="glow"></div><div class="glow"></div>
+<main>
+<header><div class="art"></div><div><b id="title"></b><small id="artist"></small></div><span id="clock"></span></header>
+<div id="modes"></div>
+<div id="lyr"></div>
+<input id="bar" type="range" min="0" step="0.1" value="0" aria-label="Avance de la canción">
+<nav><button id="prev">Anterior</button><button id="play">Reproducir</button><button id="next">Siguiente</button></nav>
+<div class="row hide"><button id="qb">Playlists</button><button id="theme">Cambiar tema</button><button id="cine">Modo cine</button></div>
+<small class="hide" style="text-align:center">Música de Spotify. Letras de LRCLIB.</small>
+<button id="exit" style="display:none">Salir del modo cine</button>
+</main>
+<div id="queue"></div>
+<script src="https://sdk.scdn.co/spotify-player.js"></script>
+<script>
+const CID="f70180a76f0243608f64c8bcfeae8cef",REDIR=location.origin+location.pathname.replace(/index\.html$/,""),$=id=>document.getElementById(id);
+let player,dev,lines=[],t=0,dur=0,paused=true,last=0,cur=-1,track="",nextUp=[],th=0,cover=["#fa1e4e","#6a1bd1"];
+const say=m=>$("artist").textContent=m,save=(k,v)=>localStorage.setItem(k,v),get=k=>localStorage.getItem(k);
+async function tokenReq(p){const r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",body:new URLSearchParams({client_id:CID,...p})}),j=await r.json();if(!r.ok){localStorage.clear();throw Error("Vuelve a conectar Spotify")}save("at",j.access_token);save("exp",Date.now()+(j.expires_in-60)*1000);if(j.refresh_token)save("rt",j.refresh_token)}
+async function token(){if(Date.now()>+get("exp"))await tokenReq({grant_type:"refresh_token",refresh_token:get("rt")});return get("at")}
+async function login(){const v=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(48)))).replace(/[+\/=]/g,"a");save("v",v);const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));
+location.href="https://accounts.spotify.com/authorize?"+new URLSearchParams({client_id:CID,response_type:"code",redirect_uri:REDIR,code_challenge_method:"S256",code_challenge:btoa(String.fromCharCode(...new Uint8Array(h))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=/g,""),scope:"streaming user-read-email user-read-private playlist-read-private playlist-read-collaborative user-read-playback-state user-modify-playback-state"})}
+async function api(path,method="GET",body){const r=await fetch("https://api.spotify.com/v1"+path,{method,headers:{Authorization:"Bearer "+await token()},body:body&&JSON.stringify(body)});if(!r.ok)throw Error("Spotify respondió con error "+r.status);const x=await r.text();try{return JSON.parse(x)}catch{return null}}
+const themes=[null,["#ff1744","#3b0010"],["#39ff88","#00695c"],["#ff4fd8","#4527ff"]];
+function colors(){const[a,b]=themes[th]||cover,s=document.documentElement.style;s.setProperty("--a",a);s.setProperty("--b",b)}
+function art(url){const img=new Image();img.crossOrigin="anonymous";img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=2;const x=c.getContext("2d");x.drawImage(img,0,0,2,2);const d=x.getImageData(0,0,2,2).data,f=k=>`rgb(${d[k]},${d[k+1]},${d[k+2]})`;cover=[f(0),f(12)];colors()};img.src=url;document.querySelector(".art").style.backgroundImage=`url(${url})`}
+function show(list){lines=list;cur=-1;$("lyr").replaceChildren(...list.map(l=>{const p=document.createElement("p");l.x.split(" ").forEach(w=>{const e=document.createElement("span");e.textContent=w+" ";p.append(e)});p.onclick=()=>player&&player.seek(l.s*1000);return p}));draw()}
+async function lyrics(k){const id=k.id;show([{s:0,x:"Buscando letra…"}]);let out=[];try{const r=await fetch("https://lrclib.net/api/get?"+new URLSearchParams({track_name:k.name,artist_name:k.artists[0].name,album_name:k.album.name,duration:Math.round(k.duration_ms/1000)})),j=await r.json();
+(j.syncedLyrics||"").split("\n").forEach(l=>{const m=l.match(/^\[(\d+):([\d.]+)\]\s*(.*)/);if(m)out.push({s:+m[1]*60+ +m[2],x:m[3]||"♪"})})}catch{}
+if(id===track)show(out.length?[{s:0,x:"♪"},...out]:[{s:0,x:"Sin letra sincronizada"}])}
+function draw(){const ps=[...$("lyr").children];if(!ps.length)return;let n=0;lines.forEach((l,k)=>{if(t>=l.s)n=k});const s=lines[n].s,len=Math.min((lines[n+1]?.s??s+5)-s,6),f=(t-s)/len;
+if(n!==cur){cur=n;ps.forEach((p,k)=>{p.classList.toggle("on",k===n);p.classList.toggle("future",k>n)});$("lyr").scrollTo({top:ps[n].offsetTop-$("lyr").clientHeight*.3,behavior:"smooth"})}
+ps.forEach((p,k)=>{const c=p.children.length;[...p.children].forEach((w,j)=>{w.classList.toggle("lit",k===n&&j<=f*c);w.classList.toggle("now",k===n&&j===Math.min(Math.floor(f*c),c-1))})})}
+function loop(now){if(!paused){t=Math.min(t+(now-last)/1000,dur);$("bar").value=t;draw()}last=now;requestAnimationFrame(loop)}
+window.onSpotifyWebPlaybackSDKReady=()=>{if(!get("rt"))return;player=new Spotify.Player({name:"Neón Vinilo",getOAuthToken:cb=>token().then(cb),volume:1});
+player.addListener("ready",e=>{dev=e.device_id;say("Listo, abre una playlist")});
+["initialization_error","authentication_error","account_error","playback_error"].forEach(n=>player.addListener(n,e=>say(e.message)));
+player.addListener("player_state_changed",st=>{if(!st)return;const k=st.track_window.current_track;t=st.position/1000;dur=st.duration/1000;paused=st.paused;nextUp=st.track_window.next_tracks;$("bar").max=dur;$("bar").value=t;$("play").textContent=paused?"Reproducir":"Pausar";$("title").textContent=k.name;say(k.artists.map(a=>a.name).join(", "));if(k.id!==track){track=k.id;art(k.album.images[0].url);lyrics(k)}else draw()});player.connect()};
+const item=(text,fn)=>{const b=document.createElement("button");b.textContent=text;b.onclick=fn;$("queue").append(b)};
+$("qb").onclick=async()=>{const q=$("queue");q.replaceChildren();q.style.display="block";item("Cerrar",()=>q.style.display="none");try{const j=await api("/me/playlists?limit=50");j.items.filter(Boolean).forEach(p=>item(p.name,async()=>{player.activateElement();q.style.display="none";try{await api("/me/player/play?device_id="+dev,"PUT",{context_uri:p.uri})}catch(e){say(e.message)}}));nextUp.forEach(k=>item("Sigue: "+k.name,()=>{}))}catch(e){say(e.message)}};
+$("play").onclick=()=>{if(!get("rt"))return login();player?.activateElement();player?.togglePlay()};
+$("prev").onclick=()=>player?.previousTrack();$("next").onclick=()=>player?.nextTrack();
+$("bar").onchange=e=>player?.seek(e.target.value*1000);
+$("theme").onclick=()=>{th=(th+1)%themes.length;colors()};
+function cine(on){document.body.classList.toggle("cine",on);$("exit").style.display=on?"block":"none"}
+$("cine").onclick=()=>cine(true);$("exit").onclick=()=>cine(false);
+const tick=()=>$("clock").textContent=new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",hour12:false});tick();setInterval(tick,5000);
+[["","Clásico"],["chat","Chat"],["tiktok","Edit TikTok"],["ps2","PS2"],["term","Hacker"],["kara","Karaoke"]].forEach(([c,name],k)=>{const b=document.createElement("button");b.textContent=name;b.setAttribute("aria-pressed",k===0);b.onclick=()=>{[...$("modes").children].forEach(x=>x.setAttribute("aria-pressed",x===b));$("lyr").className=c;cur=-1;draw()};$("modes").append(b)});
+$("title").textContent="Neón Vinilo";
+(async()=>{const code=new URLSearchParams(location.search).get("code");try{if(code){await tokenReq({grant_type:"authorization_code",code,redirect_uri:REDIR,code_verifier:get("v")});location.replace(REDIR);return}}catch(e){say(e.message)}if(!get("rt")){$("play").textContent="Conectar Spotify";say("Toca Conectar Spotify")}else say("Conectando…")})();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
